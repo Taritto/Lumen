@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.45;
+    transition:
+      background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+      color 180ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  h1,
+  h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+    font-weight: 400;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+}
+
+.theme-surface-transition {
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+.mono-meta {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Micro-interacción 2: Banda Técnica "Plano de Catálogo" */
+.catalog-spec-band {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 200ms ease-out;
+}
+
+.catalog-card:hover .catalog-spec-band,
+.catalog-card:focus-within .catalog-spec-band,
+.catalog-card[data-expanded='true'] .catalog-spec-band {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Micro-interacción 1: Calidez calibrada en modo oscuro cuando no existe segunda fotografía */
+.photo-theme-transition {
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    filter 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.photo-warmth-dark {
+  filter: brightness(0.76) contrast(1.08) sepia(0.32) saturate(1.16);
+}

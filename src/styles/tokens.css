@@ -1,0 +1,18 @@
+:root,
+[data-theme='gallery'] {
+  --bg-surface: #F4F1EA;
+  --bg-elevated: #EAE5DA;
+  --text-primary: #141413;
+  --text-muted: #57534A;
+  --border-hairline: #D6CFC2;
+  --accent: #7E5229;
+}
+
+[data-theme='nocturne'] {
+  --bg-surface: #0E0E0D;
+  --bg-elevated: #1A1917;
+  --text-primary: #F2EFE9;
+  --text-muted: #A39E93;
+  --border-hairline: #2E2C28;
+  --accent: #D99B52;
+}
