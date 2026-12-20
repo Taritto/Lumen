@@ -2,23 +2,43 @@ import { useEffect, useState } from 'react';
 import type { AppRoute } from '../types/store';
 
 /**
- * Router mínimo por hash (#/catalogo). Sin dependencias y compatible con GitHub Pages.
- * "quienes-somos" y "contacto" muestran la home y se desplazan a su sección.
+ * Router mínimo por hash (#/catalogo, #/producto/LUM-COL-01). Sin dependencias y compatible
+ * con GitHub Pages. "quienes-somos" y "contacto" muestran la home y se desplazan a su sección.
  */
-const ROUTES: readonly AppRoute[] = ['inicio', 'catalogo', 'quienes-somos', 'contacto', 'panel'];
+const ROUTES: readonly AppRoute[] = [
+  'inicio',
+  'catalogo',
+  'producto',
+  'quienes-somos',
+  'contacto',
+  'panel',
+];
 
 export const HOME_SECTION_IDS: Partial<Record<AppRoute, string>> = {
   'quienes-somos': 'quienes-somos',
   contacto: 'contacto',
 };
 
-function parseHash(hash: string): AppRoute {
-  const path = hash.replace(/^#\/?/, '').split(/[/?]/)[0] ?? '';
-  return (ROUTES as readonly string[]).includes(path) ? (path as AppRoute) : 'inicio';
+export interface RouteState {
+  route: AppRoute;
+  /** Parámetro de la ruta, por ejemplo el SKU en #/producto/LUM-COL-01 */
+  param: string | null;
+  /** Se incrementa en cada navegación, incluso a la misma ruta */
+  tick: number;
+}
+
+function parseHash(hash: string): Omit<RouteState, 'tick'> {
+  const [path = '', param] = hash.replace(/^#\/?/, '').split('/');
+  const route = (ROUTES as readonly string[]).includes(path) ? (path as AppRoute) : 'inicio';
+  return { route, param: param ? decodeURIComponent(param) : null };
 }
 
 export function routeHref(route: AppRoute): string {
   return route === 'inicio' ? '#/' : `#/${route}`;
+}
+
+export function productHref(sku: string): string {
+  return `#/producto/${encodeURIComponent(sku)}`;
 }
 
 export function navigate(route: AppRoute): void {
@@ -31,15 +51,18 @@ export function navigate(route: AppRoute): void {
   window.location.hash = target;
 }
 
-export function useHashRoute(): [AppRoute, number] {
-  const [state, setState] = useState(() => ({ route: parseHash(window.location.hash), tick: 0 }));
+export function useHashRoute(): RouteState {
+  const [state, setState] = useState<RouteState>(() => ({
+    ...parseHash(window.location.hash),
+    tick: 0,
+  }));
 
   useEffect(() => {
     const handle = () =>
-      setState((prev) => ({ route: parseHash(window.location.hash), tick: prev.tick + 1 }));
+      setState((prev) => ({ ...parseHash(window.location.hash), tick: prev.tick + 1 }));
     window.addEventListener('hashchange', handle);
     return () => window.removeEventListener('hashchange', handle);
   }, []);
 
-  return [state.route, state.tick];
+  return state;
 }

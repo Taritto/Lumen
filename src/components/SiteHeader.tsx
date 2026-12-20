@@ -34,6 +34,16 @@ export function SiteHeader({
   const headerRef = useRef<HTMLElement>(null);
   const isDark = themeMode === 'nocturne';
 
+  // Cuando sube la cantidad del carrito, reiniciamos la animación del ícono
+  const previousCount = useRef(cartCount);
+  const [bumpKey, setBumpKey] = useState(0);
+  useEffect(() => {
+    if (cartCount > previousCount.current) {
+      setBumpKey((prev) => prev + 1);
+    }
+    previousCount.current = cartCount;
+  }, [cartCount]);
+
   // Cerrar el menú móvil al cambiar de ruta
   useEffect(() => {
     setIsMenuOpen(false);
@@ -80,7 +90,7 @@ export function SiteHeader({
         <nav aria-label="Principal" className="hidden h-full lg:block">
           <ul className="flex h-full items-stretch">
             {NAV_ITEMS.map((item) => {
-              const isActive = route === item.route;
+              const isActive = route === item.route || (route === 'producto' && item.route === 'catalogo');
               return (
                 <li key={item.route} className="flex">
                   <a
@@ -113,9 +123,10 @@ export function SiteHeader({
           </button>
 
           <button
+            key={`cart-${bumpKey}`}
             type="button"
             onClick={onOpenCart}
-            className={iconButtonClass}
+            className={`${iconButtonClass} ${bumpKey > 0 ? 'cart-flash' : ''}`}
             aria-label={
               cartCount > 0
                 ? `Abrir carrito, ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}`
@@ -125,7 +136,7 @@ export function SiteHeader({
           >
             <BagIcon />
             {cartCount > 0 && (
-              <span className="mono-num absolute -right-px -top-px flex h-[18px] min-w-[18px] items-center justify-center bg-ink px-1 text-[10px] leading-none text-surface">
+              <span className="cart-bump-badge mono-num absolute -right-px -top-px flex h-[18px] min-w-[18px] items-center justify-center bg-ink px-1 text-[10px] leading-none text-surface">
                 {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
@@ -157,7 +168,7 @@ export function SiteHeader({
       >
         <ul className="divide-y divide-hairline">
           {NAV_ITEMS.map((item) => {
-            const isActive = route === item.route;
+            const isActive = route === item.route || (route === 'producto' && item.route === 'catalogo');
             return (
               <li key={item.route}>
                 <a

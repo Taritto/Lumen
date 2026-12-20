@@ -108,3 +108,30 @@
 .photo-warmth-dark {
   filter: brightness(0.76) contrast(1.08) sepia(0.32) saturate(1.16);
 }
+
+/* Micro-interacción 3: el carrito del header reacciona al agregar un producto */
+@keyframes cart-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cart-flash {
+  0% { border-color: var(--accent); color: var(--accent); }
+  100% { border-color: var(--border-hairline); color: var(--text-primary); }
+}
+
+.cart-bump-badge {
+  animation: cart-bump 420ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.cart-flash {
+  animation: cart-flash 900ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-bump-badge,
+  .cart-flash {
+    animation: none;
+  }
+}

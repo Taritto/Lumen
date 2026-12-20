@@ -6,6 +6,7 @@ import { ContactSection } from './components/ContactSection';
 import { DemoControlBar } from './components/DemoControlBar';
 import { EditorialHero } from './components/EditorialHero';
 import { Footer } from './components/Footer';
+import { ProductDetailPage } from './components/ProductDetailPage';
 import { SellerView } from './components/SellerView';
 import { SiteHeader } from './components/SiteHeader';
 import { LUMEN_STORE } from './mocks/lumen';
@@ -30,16 +31,16 @@ import {
 import { HOME_SECTION_IDS, navigate, useHashRoute } from './utils/router';
 import { loadFromStorage, saveToStorage } from './utils/storage';
 
-// v4: precios solo en ARS (las claves anteriores guardaban USD)
+// v5: productos con descripción y ficha técnica (v4 ya era solo ARS)
 const STORAGE_KEYS = {
-  catalog: 'lumen_catalog_v4',
-  cart: 'lumen_cart_v4',
-  orders: 'lumen_orders_v4',
-  syncLog: 'lumen_synclog_v4',
+  catalog: 'lumen_catalog_v5',
+  cart: 'lumen_cart_v5',
+  orders: 'lumen_orders_v5',
+  syncLog: 'lumen_synclog_v5',
 } as const;
 
 export function App() {
-  const [route, routeTick] = useHashRoute();
+  const { route, param: routeParam, tick: routeTick } = useHashRoute();
   const [themeMode, setThemeMode] = useState<ThemeMode>('gallery');
 
   const [activeType, setActiveType] = useState<LightingType | null>(null);
@@ -77,10 +78,12 @@ export function App() {
       'quienes-somos': 'Quiénes somos',
       contacto: 'Contacto',
       catalogo: 'Catálogo',
+      producto:
+        LUMEN_STORE.products.find((product) => product.sku === routeParam)?.name ?? 'Producto',
       panel: 'Panel de ventas',
     };
     document.title = `${LUMEN_STORE.name} — ${titles[route]}`;
-  }, [route]);
+  }, [route, routeParam]);
 
   // Al cambiar de ruta: ir arriba, o a la sección de la home si corresponde
   useEffect(() => {
@@ -142,14 +145,14 @@ export function App() {
     });
   }, [products, activeType, searchQuery]);
 
-  const handleAddToCart = (sku: string) => {
+  const handleAddToCart = (sku: string, quantity = 1) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.sku === sku);
       return existing
         ? prev.map((item) =>
-            item.sku === sku ? { ...item, quantity: item.quantity + 1 } : item,
+            item.sku === sku ? { ...item, quantity: item.quantity + quantity } : item,
           )
-        : [...prev, { sku, quantity: 1 }];
+        : [...prev, { sku, quantity }];
     });
   };
 
@@ -302,6 +305,16 @@ export function App() {
             searchQuery={searchQuery}
             onSelectType={setActiveType}
             onChangeSearch={setSearchQuery}
+            onAddToCart={handleAddToCart}
+          />
+        )}
+
+        {route === 'producto' && (
+          <ProductDetailPage
+            store={LUMEN_STORE}
+            products={products}
+            sku={routeParam}
+            themeMode={themeMode}
             onAddToCart={handleAddToCart}
           />
         )}

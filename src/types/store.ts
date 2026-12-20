@@ -1,7 +1,13 @@
 export type ThemeMode = 'gallery' | 'nocturne';
 
-/** Rutas navegables (hash routing: #/, #/catalogo, #/quienes-somos, #/contacto, #/panel). */
-export type AppRoute = 'inicio' | 'catalogo' | 'quienes-somos' | 'contacto' | 'panel';
+/** Rutas navegables (hash routing: #/, #/catalogo, #/producto/SKU, #/quienes-somos, #/contacto, #/panel). */
+export type AppRoute =
+  | 'inicio'
+  | 'catalogo'
+  | 'producto'
+  | 'quienes-somos'
+  | 'contacto'
+  | 'panel';
 
 export type OrderStatus = 'NUEVO' | 'COORDINANDO' | 'CERRADO';
 
@@ -43,6 +49,11 @@ export interface Product {
   /** Precio en pesos argentinos */
   price: number;
   specs: [string, string];
+  /** Descripción completa para la vista de detalle */
+  description: string;
+  material: string;
+  dimensions: string;
+  lightSource: string;
   imageDay: string;
   imageNight?: string;
   priceHistory: PriceHistoryEntry[];
