@@ -108,7 +108,9 @@ export function ProductDetailPage({
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-12">
           {/* Galería */}
           <div className="border-b border-hairline lg:col-span-7 lg:border-b-0 lg:border-r">
-            <div className="relative aspect-[4/5] overflow-hidden bg-elevated">
+            {/* La foto nunca supera el alto visible: 100svh menos barra demo + header (100px),
+                migas de pan (~43px) y, en desktop, la fila de miniaturas (97px) */}
+            <div className="relative aspect-[4/5] max-h-[calc(100svh-143px)] w-full overflow-hidden bg-elevated lg:aspect-auto lg:h-[calc(100svh-240px)] lg:max-h-none lg:min-h-[420px]">
               <img
                 key={currentImage?.src}
                 src={currentImage?.src}
@@ -123,7 +125,7 @@ export function ProductDetailPage({
             </div>
 
             {/* Miniaturas */}
-            <div className="grid grid-cols-4 border-t border-hairline sm:grid-cols-6">
+            <div className="flex border-t border-hairline">
               {images.map((image, index) => {
                 const isActive = index === activeImage;
                 return (
@@ -133,7 +135,7 @@ export function ProductDetailPage({
                     onClick={() => setActiveImage(index)}
                     aria-label={`Ver foto: ${image.label}`}
                     aria-pressed={isActive}
-                    className={`relative aspect-square overflow-hidden border-r border-hairline bg-elevated ${
+                    className={`relative aspect-square w-1/4 shrink-0 overflow-hidden border-r border-hairline bg-elevated lg:h-24 lg:w-24 ${
                       isActive ? '' : 'opacity-60 hover:opacity-100'
                     }`}
                   >
