@@ -1,4 +1,4 @@
-import type { AppView } from '../types/store';
+export type AppView = 'client' | 'seller';
 
 interface DemoControlBarProps {
   activeView: AppView;
@@ -13,10 +13,10 @@ export function DemoControlBar({
 }: DemoControlBarProps) {
   return (
     <div className="theme-surface-transition border-b border-hairline bg-elevated text-ink">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between gap-x-6 px-4 sm:px-6 lg:px-8">
         <div className="mono-meta flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px]">
           <div className="flex items-center gap-1.5" role="group" aria-label="Selector de vista">
-            <span className="text-muted">[ VISTA:</span>
+            <span className="text-muted">Vista demo:</span>
             <button
               type="button"
               onClick={() => onSelectView('client')}
@@ -41,9 +41,12 @@ export function DemoControlBar({
               }`}
             >
               VENDEDOR
-              {pendingOrdersCount > 0 ? ` (${pendingOrdersCount})` : ''}
+              {pendingOrdersCount > 0 && (
+                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center bg-accent px-1 text-[10px] leading-none text-surface">
+                  {pendingOrdersCount}
+                </span>
+              )}
             </button>
-            <span className="text-muted">]</span>
           </div>
         </div>
 

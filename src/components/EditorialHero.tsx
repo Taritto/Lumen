@@ -1,21 +1,23 @@
 import type { StoreConfig, ThemeMode } from '../types/store';
+import { routeHref } from '../utils/router';
+import { ArrowRightIcon } from './Icons';
 
 interface EditorialHeroProps {
   store: StoreConfig;
   themeMode: ThemeMode;
-  onExplore: () => void;
 }
 
-export function EditorialHero({ store, themeMode, onExplore }: EditorialHeroProps) {
+export function EditorialHero({ store, themeMode }: EditorialHeroProps) {
   const { hero } = store;
   const isDark = themeMode === 'nocturne';
   const hasNightPhoto = Boolean(hero.imageNight);
 
   return (
     <section className="theme-surface-transition border-b border-hairline bg-surface">
-      <div className="mx-auto flex max-w-[1440px] flex-col lg:flex-row">
+      {/* Ocupa todo el alto visible: 100svh menos barra demo (36px) y header (64px) */}
+      <div className="mx-auto flex max-w-[1440px] flex-col lg:h-[calc(100svh-100px)] lg:min-h-[560px] lg:flex-row">
         {/* 60% Fotografía editorial a sangre */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-elevated lg:aspect-auto lg:min-h-[520px] lg:w-[60%] lg:border-b-0 lg:border-r">
+        <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-elevated lg:aspect-auto lg:h-full lg:w-[60%] lg:border-b-0 lg:border-r">
           <img
             src={hero.imageDay}
             alt={hero.imageAlt}
@@ -44,8 +46,8 @@ export function EditorialHero({ store, themeMode, onExplore }: EditorialHeroProp
           <div className="flex flex-1 flex-col justify-between p-6 sm:p-10 lg:p-12">
             <div className="flex items-center justify-between border-b border-hairline pb-4">
               <span className="mono-meta text-[11px] text-muted">{hero.indexLabel}</span>
-              <span className="mono-meta text-[11px] text-accent">
-                1 USD = {store.exchangeRateArs} ARS
+              <span className="mono-meta text-[11px] text-muted">
+                {store.products.length} lámparas
               </span>
             </div>
 
@@ -64,13 +66,16 @@ export function EditorialHero({ store, themeMode, onExplore }: EditorialHeroProp
                 <span className="mono-meta text-[12px] text-ink">{hero.featuredSku}</span>
               </div>
 
-              <button
-                type="button"
-                onClick={onExplore}
-                className="mono-meta border border-ink bg-surface px-4 py-2.5 text-[11px] text-ink transition-colors duration-150 hover:bg-ink hover:text-surface"
+              <a
+                href={routeHref('catalogo')}
+                className="mono-meta group inline-flex items-center gap-3 border border-ink bg-surface px-4 py-2.5 text-[11px] text-ink transition-colors duration-150 hover:bg-ink hover:text-surface"
               >
-                [ VER LÁMPARAS ]
-              </button>
+                Ver lámparas
+                <ArrowRightIcon
+                  size={16}
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
+              </a>
             </div>
           </div>
         </div>

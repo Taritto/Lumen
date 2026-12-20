@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Order, OrderStatus } from '../types/store';
-import { formatMoney, padTwoDigits } from '../utils/format';
+import { formatMoney } from '../utils/format';
 
 interface SellerOrdersTabProps {
   orders: Order[];
@@ -41,7 +41,7 @@ export function SellerOrdersTab({ orders, onChangeOrderStatus }: SellerOrdersTab
                     : 'text-muted hover:text-ink'
                 }`}
               >
-                [ {status}: {padTwoDigits(count)} ]
+                {status} · {count}
               </button>
             );
           })}
@@ -114,9 +114,8 @@ export function SellerOrdersTab({ orders, onChangeOrderStatus }: SellerOrdersTab
 
                   <td className="border-r border-hairline px-4 py-4 text-right">
                     <p className="mono-num text-xs font-medium text-ink">
-                      {formatMoney(order.totalUsd, order.currency, order.exchangeRateArs)}
+                      {formatMoney(order.total)}
                     </p>
-                    <p className="mono-meta mt-1 text-[10px] text-muted">{order.currency}</p>
                   </td>
 
                   <td className="px-4 py-4 sm:px-6">

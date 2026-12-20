@@ -1,8 +1,7 @@
 export type ThemeMode = 'gallery' | 'nocturne';
 
-export type CurrencyCode = 'ARS' | 'USD';
-
-export type AppView = 'client' | 'seller';
+/** Rutas navegables (hash routing: #/, #/catalogo, #/quienes-somos, #/contacto, #/panel). */
+export type AppRoute = 'inicio' | 'catalogo' | 'quienes-somos' | 'contacto' | 'panel';
 
 export type OrderStatus = 'NUEVO' | 'COORDINANDO' | 'CERRADO';
 
@@ -34,14 +33,15 @@ export interface ThemeTokens {
 
 export interface PriceHistoryEntry {
   date: string;
-  priceUsd: number;
+  price: number;
 }
 
 export interface Product {
   sku: string;
   name: string;
   lightingType: LightingType;
-  priceUsd: number;
+  /** Precio en pesos argentinos */
+  price: number;
   specs: [string, string];
   imageDay: string;
   imageNight?: string;
@@ -58,15 +58,31 @@ export interface HeroContent {
   imageAlt: string;
 }
 
+export interface AboutContent {
+  title: string;
+  paragraphs: string[];
+  facts: { label: string; value: string }[];
+  image: string;
+  imageAlt: string;
+}
+
+export interface ContactInfo {
+  address: string;
+  hours: string[];
+  email: string;
+  instagram: string;
+}
+
 export interface StoreConfig {
   id: string;
   name: string;
   tagline: string;
   whatsappPhone: string;
-  exchangeRateArs: number;
   lightingTypes: readonly LightingType[];
   themes: Record<ThemeMode, ThemeTokens>;
   hero: HeroContent;
+  about: AboutContent;
+  contact: ContactInfo;
   products: Product[];
 }
 
@@ -85,16 +101,14 @@ export interface OrderItem {
   sku: string;
   name: string;
   quantity: number;
-  unitPriceUsd: number;
+  unitPrice: number;
 }
 
 export interface Order {
   id: string;
   createdAt: string;
-  currency: CurrencyCode;
-  exchangeRateArs: number;
   items: OrderItem[];
-  totalUsd: number;
+  total: number;
   customer: CustomerDetails;
   status: OrderStatus;
 }

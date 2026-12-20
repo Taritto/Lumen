@@ -4,7 +4,6 @@ import { computePriceDeltaPercent, formatMoney, padTwoDigits } from '../utils/fo
 
 interface SellerCatalogTabProps {
   products: Product[];
-  exchangeRateArs: number;
   lastSync: SyncLog | null;
   isSyncing: boolean;
   onSimulateSync: () => void;
@@ -12,7 +11,6 @@ interface SellerCatalogTabProps {
 
 export function SellerCatalogTab({
   products,
-  exchangeRateArs,
   lastSync,
   isSyncing,
   onSimulateSync,
@@ -35,7 +33,7 @@ export function SellerCatalogTab({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline bg-elevated px-4 py-4 sm:px-6 lg:px-8">
         <div className="space-y-1">
           <p className="mono-meta text-[11px] text-ink">
-            {padTwoDigits(products.length)} LÁMPARAS · 1 USD = {exchangeRateArs} ARS
+            {products.length} lámparas · precios en pesos
           </p>
           {lastSync ? (
             <p className="mono-meta text-[10px] text-accent" role="status" aria-live="polite">
@@ -55,7 +53,7 @@ export function SellerCatalogTab({
           disabled={isSyncing}
           className="mono-meta border border-ink bg-surface px-4 py-2.5 text-[11px] text-ink transition-colors duration-150 hover:bg-ink hover:text-surface disabled:opacity-50"
         >
-          {isSyncing ? '[ ACTUALIZANDO... ]' : '[ ACTUALIZAR LISTA ]'}
+          {isSyncing ? 'Actualizando...' : 'Actualizar lista de precios'}
         </button>
       </div>
 
@@ -67,10 +65,7 @@ export function SellerCatalogTab({
               <th className="border-r border-hairline px-4 py-3 font-normal sm:px-6">CÓDIGO</th>
               <th className="border-r border-hairline px-4 py-3 font-normal">LÁMPARA</th>
               <th className="border-r border-hairline px-4 py-3 text-right font-normal">
-                PRECIO USD
-              </th>
-              <th className="border-r border-hairline px-4 py-3 text-right font-normal">
-                PRECIO ARS
+                PRECIO
               </th>
               <th className="border-r border-hairline px-4 py-3 text-right font-normal">CAMBIO</th>
               <th className="px-4 py-3 text-right font-normal sm:px-6">HISTORIAL</th>
@@ -84,8 +79,8 @@ export function SellerCatalogTab({
               const previousEntry =
                 historyCount >= 2 ? product.priceHistory[historyCount - 2] : undefined;
               const latestDelta = computePriceDeltaPercent(
-                product.priceUsd,
-                previousEntry?.priceUsd,
+                product.price,
+                previousEntry?.price,
               );
 
               return (
@@ -103,11 +98,7 @@ export function SellerCatalogTab({
                     </td>
 
                     <td className="mono-num border-r border-hairline px-4 py-4 text-right text-xs font-medium text-ink">
-                      {formatMoney(product.priceUsd, 'USD', exchangeRateArs)}
-                    </td>
-
-                    <td className="mono-num border-r border-hairline px-4 py-4 text-right text-xs text-muted">
-                      {formatMoney(product.priceUsd, 'ARS', exchangeRateArs)}
+                      {formatMoney(product.price)}
                     </td>
 
                     <td className="mono-num border-r border-hairline px-4 py-4 text-right text-xs">
@@ -128,15 +119,15 @@ export function SellerCatalogTab({
                         className="mono-meta border border-hairline bg-surface px-2.5 py-1.5 text-[10px] text-ink transition-colors duration-150 hover:border-ink"
                       >
                         {isExpanded
-                          ? `[ − OCULTAR (${padTwoDigits(historyCount)}) ]`
-                          : `[ + VER (${padTwoDigits(historyCount)}) ]`}
+                          ? `Ocultar (${historyCount})`
+                          : `Ver (${historyCount})`}
                       </button>
                     </td>
                   </tr>
 
                   {isExpanded && (
                     <tr className="bg-elevated">
-                      <td colSpan={6} className="p-0">
+                      <td colSpan={5} className="p-0">
                         <div className="border-t border-hairline px-4 py-4 sm:px-8">
                           <div className="mb-2.5 flex items-center justify-between">
                             <span className="mono-meta text-[10px] text-muted">
@@ -154,10 +145,7 @@ export function SellerCatalogTab({
                                   FECHA
                                 </th>
                                 <th className="border-r border-hairline px-3 py-2 text-right font-normal">
-                                  USD
-                                </th>
-                                <th className="border-r border-hairline px-3 py-2 text-right font-normal">
-                                  ARS
+                                  PRECIO
                                 </th>
                                 <th className="px-3 py-2 text-right font-normal">CAMBIO</th>
                               </tr>
@@ -168,7 +156,7 @@ export function SellerCatalogTab({
                                   const prev = idx > 0 ? product.priceHistory[idx - 1] : undefined;
                                   return {
                                     entry,
-                                    delta: computePriceDeltaPercent(entry.priceUsd, prev?.priceUsd),
+                                    delta: computePriceDeltaPercent(entry.price, prev?.price),
                                     isCurrent: idx === product.priceHistory.length - 1,
                                   };
                                 })
@@ -179,15 +167,12 @@ export function SellerCatalogTab({
                                       {entry.date}
                                       {isCurrent && (
                                         <span className="mono-meta ml-2 text-[10px] text-accent">
-                                          [ ACTUAL ]
+                                          · actual
                                         </span>
                                       )}
                                     </td>
                                     <td className="mono-num border-r border-hairline px-3 py-2 text-right text-xs text-ink">
-                                      {formatMoney(entry.priceUsd, 'USD', exchangeRateArs)}
-                                    </td>
-                                    <td className="mono-num border-r border-hairline px-3 py-2 text-right text-xs text-muted">
-                                      {formatMoney(entry.priceUsd, 'ARS', exchangeRateArs)}
+                                      {formatMoney(entry.price)}
                                     </td>
                                     <td className="mono-num px-3 py-2 text-right text-xs">
                                       {delta === null ? (

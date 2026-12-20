@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AboutSection } from './components/AboutSection';
 import { CartDrawer } from './components/CartDrawer';
-import { CatalogFilterBar } from './components/CatalogFilterBar';
-import { CatalogGrid } from './components/CatalogGrid';
-import { ClientHeader } from './components/ClientHeader';
+import { CatalogPage } from './components/CatalogPage';
+import { ContactSection } from './components/ContactSection';
 import { DemoControlBar } from './components/DemoControlBar';
 import { EditorialHero } from './components/EditorialHero';
 import { Footer } from './components/Footer';
 import { SellerView } from './components/SellerView';
+import { SiteHeader } from './components/SiteHeader';
 import { LUMEN_STORE } from './mocks/lumen';
 import { INITIAL_ORDERS } from './mocks/orders';
 import type {
-  AppView,
   CartItem,
-  CurrencyCode,
   CustomerDetails,
   LightingType,
   Order,
@@ -28,19 +27,20 @@ import {
   formatTimestamp,
   padTwoDigits,
 } from './utils/format';
+import { HOME_SECTION_IDS, navigate, useHashRoute } from './utils/router';
 import { loadFromStorage, saveToStorage } from './utils/storage';
 
+// v4: precios solo en ARS (las claves anteriores guardaban USD)
 const STORAGE_KEYS = {
-  catalog: 'lumen_catalog_v3',
-  cart: 'lumen_cart_v3',
-  orders: 'lumen_orders_v3',
-  syncLog: 'lumen_synclog_v3',
+  catalog: 'lumen_catalog_v4',
+  cart: 'lumen_cart_v4',
+  orders: 'lumen_orders_v4',
+  syncLog: 'lumen_synclog_v4',
 } as const;
 
 export function App() {
-  const [activeView, setActiveView] = useState<AppView>('client');
+  const [route, routeTick] = useHashRoute();
   const [themeMode, setThemeMode] = useState<ThemeMode>('gallery');
-  const [currency, setCurrency] = useState<CurrencyCode>('ARS');
 
   const [activeType, setActiveType] = useState<LightingType | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,12 +63,38 @@ export function App() {
     loadFromStorage<SyncLog | null>(STORAGE_KEYS.syncLog, null),
   );
 
+  const isSellerView = route === 'panel';
+  const isHome = route === 'inicio' || route === 'quienes-somos' || route === 'contacto';
+
   // Sincroniza data-theme en <html> manteniendo la arquitectura de tokens CSS en :root
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', themeMode);
-    document.title = `${LUMEN_STORE.name} — Galería Arquitectónica`;
+    document.documentElement.setAttribute('data-theme', themeMode);
   }, [themeMode]);
+
+  useEffect(() => {
+    const titles: Record<typeof route, string> = {
+      inicio: 'Iluminación',
+      'quienes-somos': 'Quiénes somos',
+      contacto: 'Contacto',
+      catalogo: 'Catálogo',
+      panel: 'Panel de ventas',
+    };
+    document.title = `${LUMEN_STORE.name} — ${titles[route]}`;
+  }, [route]);
+
+  // Al cambiar de ruta: ir arriba, o a la sección de la home si corresponde
+  useEffect(() => {
+    const sectionId = HOME_SECTION_IDS[route];
+    const frame = window.requestAnimationFrame(() => {
+      const target = sectionId ? document.getElementById(sectionId) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [route, routeTick]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.catalog, products);
@@ -151,12 +177,12 @@ export function App() {
           sku: product.sku,
           name: product.name,
           quantity: cartItem.quantity,
-          unitPriceUsd: product.priceUsd,
+          unitPrice: product.price,
         };
       })
       .filter((item): item is OrderItem => item !== null);
 
-    const totalUsd = orderItems.reduce((sum, item) => sum + item.unitPriceUsd * item.quantity, 0);
+    const total = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const now = new Date();
     const orderId = `PED-${String(now.getFullYear()).slice(-2)}${padTwoDigits(
       now.getMonth() + 1,
@@ -165,10 +191,8 @@ export function App() {
     const newOrder: Order = {
       id: orderId,
       createdAt: formatTimestamp(now),
-      currency,
-      exchangeRateArs: LUMEN_STORE.exchangeRateArs,
       items: orderItems,
-      totalUsd,
+      total,
       customer: {
         name: customer.name.trim(),
         location: customer.location.trim(),
@@ -184,8 +208,7 @@ export function App() {
       store: LUMEN_STORE,
       orderId,
       items: orderItems,
-      currency,
-      totalUsd,
+      total,
       customer: newOrder.customer,
     });
 
@@ -212,13 +235,17 @@ export function App() {
 
       const updatedList = currentList.map((product, index) => {
         const factor = 1.03 + (index % 3) * 0.01;
-        const nextPrice = Math.max(product.priceUsd + 1, Math.round(product.priceUsd * factor));
-        accumulatedDelta += ((nextPrice - product.priceUsd) / product.priceUsd) * 100;
+        // Redondeo a miles de pesos para que los precios se vean prolijos
+        const nextPrice = Math.max(
+          product.price + 1000,
+          Math.round((product.price * factor) / 1000) * 1000,
+        );
+        accumulatedDelta += ((nextPrice - product.price) / product.price) * 100;
 
         return {
           ...product,
-          priceUsd: nextPrice,
-          priceHistory: [...product.priceHistory, { date: isoDate, priceUsd: nextPrice }],
+          price: nextPrice,
+          priceHistory: [...product.priceHistory, { date: isoDate, price: nextPrice }],
         };
       });
 
@@ -237,98 +264,74 @@ export function App() {
     }, 450);
   };
 
-  const handleExploreCatalog = () => {
-    const catalogEl = document.getElementById('catalogo');
-    if (catalogEl) {
-      catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-surface text-ink">
-      {/* 1. Barra superior discreta de control de demo */}
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
+      {/* Barra superior discreta de control de demo */}
       <DemoControlBar
-        activeView={activeView}
+        activeView={isSellerView ? 'seller' : 'client'}
         pendingOrdersCount={pendingOrdersCount}
-        onSelectView={setActiveView}
+        onSelectView={(view) => navigate(view === 'seller' ? 'panel' : 'inicio')}
       />
 
-      {activeView === 'client' ? (
-        <>
-          {/* 2. Vista Cliente */}
-          <ClientHeader
+      {/* Header común a todas las vistas */}
+      <SiteHeader
+        store={LUMEN_STORE}
+        route={route}
+        themeMode={themeMode}
+        cartCount={cartItemCount}
+        onToggleTheme={() => setThemeMode((prev) => (prev === 'gallery' ? 'nocturne' : 'gallery'))}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
+
+      <div className="flex-1">
+        {isHome && (
+          <main>
+            <EditorialHero store={LUMEN_STORE} themeMode={themeMode} />
+            <AboutSection store={LUMEN_STORE} />
+            <ContactSection store={LUMEN_STORE} />
+          </main>
+        )}
+
+        {route === 'catalogo' && (
+          <CatalogPage
             store={LUMEN_STORE}
             products={products}
+            filteredProducts={filteredProducts}
+            themeMode={themeMode}
             activeType={activeType}
             searchQuery={searchQuery}
-            themeMode={themeMode}
-            currency={currency}
-            cartCount={cartItemCount}
             onSelectType={setActiveType}
             onChangeSearch={setSearchQuery}
-            onChangeTheme={setThemeMode}
-            onChangeCurrency={setCurrency}
-            onOpenCart={() => setIsCartOpen(true)}
+            onAddToCart={handleAddToCart}
           />
+        )}
 
-          <main>
-            <EditorialHero
-              store={LUMEN_STORE}
-              themeMode={themeMode}
-              onExplore={handleExploreCatalog}
-            />
-
-            <CatalogGrid
-              products={filteredProducts}
-              currency={currency}
-              exchangeRateArs={LUMEN_STORE.exchangeRateArs}
-              themeMode={themeMode}
-              activeType={activeType}
-              searchQuery={searchQuery}
-              onAddToCart={handleAddToCart}
-              onResetFilters={() => {
-                setActiveType(null);
-                setSearchQuery('');
-              }}
-            />
-
-            <CatalogFilterBar
-              lightingTypes={LUMEN_STORE.lightingTypes}
-              activeType={activeType}
-              resultCount={filteredProducts.length}
-              onSelectType={setActiveType}
-            />
-          </main>
-
-          <Footer store={LUMEN_STORE} />
-
-          <CartDrawer
-            isOpen={isCartOpen}
+        {isSellerView && (
+          <SellerView
             store={LUMEN_STORE}
             products={products}
-            cartItems={cartItems}
-            currency={currency}
-            onClose={() => setIsCartOpen(false)}
-            onUpdateQuantity={handleUpdateCartQuantity}
-            onRemoveItem={handleRemoveCartItem}
-            onCheckout={handleCheckout}
-            onGoToSellerView={() => setActiveView('seller')}
+            orders={orders}
+            lastSync={lastSync}
+            isSyncing={isSyncing}
+            onChangeOrderStatus={handleChangeOrderStatus}
+            onSimulateSync={handleSimulateExcelSync}
           />
-        </>
-      ) : (
-        /* 3. Vista Vendedor */
-        <SellerView
-          store={LUMEN_STORE}
-          products={products}
-          orders={orders}
-          themeMode={themeMode}
-          lastSync={lastSync}
-          isSyncing={isSyncing}
-          onChangeTheme={setThemeMode}
-          onChangeOrderStatus={handleChangeOrderStatus}
-          onSimulateSync={handleSimulateExcelSync}
-        />
-      )}
+        )}
+      </div>
+
+      {/* Footer único para todas las vistas */}
+      <Footer store={LUMEN_STORE} />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        products={products}
+        cartItems={cartItems}
+        onClose={() => setIsCartOpen(false)}
+        onUpdateQuantity={handleUpdateCartQuantity}
+        onRemoveItem={handleRemoveCartItem}
+        onCheckout={handleCheckout}
+        onGoToSellerView={() => navigate('panel')}
+      />
     </div>
   );
 }

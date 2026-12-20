@@ -1,28 +1,16 @@
-import type { CurrencyCode, CustomerDetails, OrderItem, StoreConfig } from '../types/store';
+import type { CustomerDetails, OrderItem, StoreConfig } from '../types/store';
 
 export function padTwoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-export function formatMoney(
-  priceUsd: number,
-  currency: CurrencyCode,
-  exchangeRateArs: number,
-): string {
-  if (currency === 'USD') {
-    const formatted = new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(Math.round(priceUsd));
-    return `USD ${formatted}`;
-  }
-
-  const amountArs = Math.round(priceUsd * exchangeRateArs);
+/** Formatea un monto en pesos argentinos: $ 504.000 */
+export function formatMoney(amount: number): string {
   const formatted = new Intl.NumberFormat('es-AR', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amountArs);
-  return `ARS ${formatted}`;
+  }).format(Math.round(amount));
+  return `$ ${formatted}`;
 }
 
 export function formatTimestamp(date: Date): string {
@@ -48,47 +36,46 @@ export function computePriceDeltaPercent(current: number, previous: number | und
   return Math.round(((current - previous) / previous) * 1000) / 10;
 }
 
+export function buildWhatsAppUrl(phone: string, text: string): string {
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 export function buildWhatsAppCheckoutUrl(params: {
   store: StoreConfig;
   orderId: string;
   items: OrderItem[];
-  currency: CurrencyCode;
-  totalUsd: number;
+  total: number;
   customer: CustomerDetails;
 }): string {
-  const { store, orderId, items, currency, totalUsd, customer } = params;
+  const { store, orderId, items, total, customer } = params;
 
   const lines: string[] = [
-    `PEDIDO ${orderId} — ${store.name}`,
-    '--------------------------------',
-    ...items.map((item) => {
-      const lineSubtotal = formatMoney(
-        item.unitPriceUsd * item.quantity,
-        currency,
-        store.exchangeRateArs,
-      );
-      return `• [${item.sku}] ${item.name} × ${item.quantity} — ${lineSubtotal}`;
-    }),
-    '--------------------------------',
-    `MONEDA: ${currency}${currency === 'ARS' ? ` (Ref. 1 USD = ${store.exchangeRateArs} ARS)` : ''}`,
-    `TOTAL: ${formatMoney(totalUsd, currency, store.exchangeRateArs)}`,
+    `Pedido ${orderId} — ${store.name}`,
+    '',
+    ...items.map(
+      (item) =>
+        `• ${item.name} (${item.sku}) × ${item.quantity} — ${formatMoney(
+          item.unitPrice * item.quantity,
+        )}`,
+    ),
+    '',
+    `Total: ${formatMoney(total)}`,
   ];
 
   const customerLines: string[] = [];
   if (customer.name.trim()) {
-    customerLines.push(`CLIENTE: ${customer.name.trim()}`);
+    customerLines.push(`Nombre: ${customer.name.trim()}`);
   }
   if (customer.location.trim()) {
-    customerLines.push(`LOCALIDAD: ${customer.location.trim()}`);
+    customerLines.push(`Localidad: ${customer.location.trim()}`);
   }
   if (customer.notes.trim()) {
-    customerLines.push(`NOTAS: ${customer.notes.trim()}`);
+    customerLines.push(`Comentarios: ${customer.notes.trim()}`);
   }
 
   if (customerLines.length > 0) {
-    lines.push('--------------------------------', ...customerLines);
+    lines.push('', ...customerLines);
   }
 
-  const encoded = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/${store.whatsappPhone}?text=${encoded}`;
+  return buildWhatsAppUrl(store.whatsappPhone, lines.join('\n'));
 }

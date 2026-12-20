@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import type {
   CartItem,
-  CurrencyCode,
   CustomerDetails,
   Product,
-  StoreConfig,
 } from '../types/store';
-import { formatMoney, padTwoDigits } from '../utils/format';
+import { formatMoney } from '../utils/format';
+import { ArrowRightIcon, CloseIcon, MinusIcon, PlusIcon } from './Icons';
 
 interface CheckoutConfirmation {
   orderId: string;
@@ -15,10 +14,8 @@ interface CheckoutConfirmation {
 
 interface CartDrawerProps {
   isOpen: boolean;
-  store: StoreConfig;
   products: Product[];
   cartItems: CartItem[];
-  currency: CurrencyCode;
   onClose: () => void;
   onUpdateQuantity: (sku: string, delta: number) => void;
   onRemoveItem: (sku: string) => void;
@@ -28,10 +25,8 @@ interface CartDrawerProps {
 
 export function CartDrawer({
   isOpen,
-  store,
   products,
   cartItems,
-  currency,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
@@ -77,8 +72,8 @@ export function CartDrawer({
     .filter((entry): entry is { product: Product; quantity: number } => entry !== null);
 
   const totalUnits = detailedItems.reduce((sum, entry) => sum + entry.quantity, 0);
-  const subtotalUsd = detailedItems.reduce(
-    (sum, entry) => sum + entry.product.priceUsd * entry.quantity,
+  const subtotal = detailedItems.reduce(
+    (sum, entry) => sum + entry.product.price * entry.quantity,
     0,
   );
 
@@ -115,15 +110,16 @@ export function CartDrawer({
           <div className="flex items-baseline gap-2.5">
             <h2 className="font-editorial text-2xl text-ink">Tu carrito</h2>
             <span className="mono-meta text-[11px] text-muted">
-              {padTwoDigits(totalUnits)}
+              {totalUnits} {totalUnits === 1 ? 'producto' : 'productos'}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="mono-meta text-[11px] text-muted transition-colors duration-150 hover:text-ink"
+            aria-label="Cerrar carrito"
+            className="flex h-9 w-9 items-center justify-center border border-hairline text-muted transition-colors duration-150 hover:border-ink hover:text-ink"
           >
-            [ CERRAR X ]
+            <CloseIcon size={16} />
           </button>
         </div>
 
@@ -139,7 +135,7 @@ export function CartDrawer({
           {confirmation && detailedItems.length === 0 ? (
             <div className="border-b border-hairline bg-surface p-6">
               <p className="mono-meta text-[11px] text-accent">
-                PEDIDO GUARDADO · {confirmation.orderId}
+                Pedido guardado · {confirmation.orderId}
               </p>
               <p className="mt-2 font-editorial text-3xl text-ink">
                 Listo para enviar por WhatsApp
@@ -156,7 +152,7 @@ export function CartDrawer({
                   rel="noopener noreferrer"
                   className="mono-meta border border-ink bg-ink px-4 py-2.5 text-center text-[11px] text-surface transition-colors duration-150 hover:bg-surface hover:text-ink"
                 >
-                  [ ABRIR WHATSAPP ]
+                  Abrir WhatsApp
                 </a>
                 <button
                   type="button"
@@ -166,7 +162,7 @@ export function CartDrawer({
                   }}
                   className="mono-meta border border-hairline bg-elevated px-4 py-2.5 text-[11px] text-ink transition-colors duration-150 hover:border-ink"
                 >
-                  [ VER EN PEDIDOS ]
+                  Ver en el panel de pedidos
                 </button>
               </div>
             </div>
@@ -187,17 +183,16 @@ export function CartDrawer({
                       <div>
                         <p className="text-sm font-medium text-ink">{product.name}</p>
                         <p className="mono-meta mt-0.5 text-[10px] text-muted">
-                          {product.sku} ·{' '}
-                          {formatMoney(product.priceUsd, currency, store.exchangeRateArs)} C/U
+                          {product.sku} · {formatMoney(product.price)} c/u
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onRemoveItem(product.sku)}
                         aria-label={`Quitar ${product.name}`}
-                        className="mono-meta text-[10px] text-muted hover:text-ink"
+                        className="text-muted hover:text-ink"
                       >
-                        [ X ]
+                        <CloseIcon size={14} />
                       </button>
                     </div>
 
@@ -208,9 +203,9 @@ export function CartDrawer({
                           type="button"
                           onClick={() => onUpdateQuantity(product.sku, -1)}
                           aria-label={`Restar una unidad de ${product.name}`}
-                          className="px-2.5 py-1 text-muted hover:bg-elevated hover:text-ink"
+                          className="px-2 py-1.5 text-muted hover:bg-elevated hover:text-ink"
                         >
-                          -
+                          <MinusIcon size={12} />
                         </button>
                         <span className="border-x border-hairline px-3 py-1 text-ink">
                           {quantity}
@@ -219,18 +214,14 @@ export function CartDrawer({
                           type="button"
                           onClick={() => onUpdateQuantity(product.sku, 1)}
                           aria-label={`Sumar una unidad de ${product.name}`}
-                          className="px-2.5 py-1 text-muted hover:bg-elevated hover:text-ink"
+                          className="px-2 py-1.5 text-muted hover:bg-elevated hover:text-ink"
                         >
-                          +
+                          <PlusIcon size={12} />
                         </button>
                       </div>
 
                       <span className="mono-num text-xs font-medium text-ink">
-                        {formatMoney(
-                          product.priceUsd * quantity,
-                          currency,
-                          store.exchangeRateArs,
-                        )}
+                        {formatMoney(product.price * quantity)}
                       </span>
                     </div>
                   </li>
@@ -241,24 +232,19 @@ export function CartDrawer({
               <form id="whatsapp-checkout-form" onSubmit={handleConfirmWhatsApp} className="p-6">
                 <div className="border-b border-hairline pb-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="mono-meta text-[11px] text-muted">TOTAL ({currency})</span>
+                    <span className="mono-meta text-[11px] text-muted">Total</span>
                     <span className="mono-num text-lg font-medium text-ink">
-                      {formatMoney(subtotalUsd, currency, store.exchangeRateArs)}
+                      {formatMoney(subtotal)}
                     </span>
                   </div>
-                  <p className="mono-meta mt-1 text-[10px] text-muted">
-                    {currency === 'ARS'
-                      ? `${formatMoney(subtotalUsd, 'USD', store.exchangeRateArs)} · 1 USD = ${store.exchangeRateArs} ARS`
-                      : `${formatMoney(subtotalUsd, 'ARS', store.exchangeRateArs)} · 1 USD = ${store.exchangeRateArs} ARS`}
-                  </p>
                 </div>
 
                 <div className="mt-5 space-y-3.5">
-                  <p className="mono-meta text-[10px] text-muted">TUS DATOS (OPCIONALES)</p>
+                  <p className="mono-meta text-[10px] text-muted">Tus datos (opcionales)</p>
 
                   <div>
                     <label htmlFor="cart-customer-name" className="mono-meta block text-[10px] text-muted">
-                      NOMBRE
+                      Nombre
                     </label>
                     <input
                       id="cart-customer-name"
@@ -277,7 +263,7 @@ export function CartDrawer({
                       htmlFor="cart-customer-location"
                       className="mono-meta block text-[10px] text-muted"
                     >
-                      BARRIO O CIUDAD
+                      Barrio o ciudad
                     </label>
                     <input
                       id="cart-customer-location"
@@ -293,7 +279,7 @@ export function CartDrawer({
 
                   <div>
                     <label htmlFor="cart-customer-notes" className="mono-meta block text-[10px] text-muted">
-                      COMENTARIOS
+                      Comentarios
                     </label>
                     <textarea
                       id="cart-customer-notes"
@@ -318,9 +304,13 @@ export function CartDrawer({
             <button
               type="submit"
               form="whatsapp-checkout-form"
-              className="mono-meta w-full border border-ink bg-ink px-4 py-3.5 text-[11px] text-surface transition-colors duration-150 hover:bg-surface hover:text-ink"
+              className="mono-meta group flex w-full items-center justify-center gap-3 border border-ink bg-ink px-4 py-3.5 text-[11px] text-surface transition-colors duration-150 hover:bg-surface hover:text-ink"
             >
-              [ PEDIR POR WHATSAPP ]
+              Pedir por WhatsApp
+              <ArrowRightIcon
+                size={16}
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
+              />
             </button>
           </div>
         )}

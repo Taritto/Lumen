@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { CurrencyCode, Product, ThemeMode } from '../types/store';
+import type { Product, ThemeMode } from '../types/store';
 import { formatMoney } from '../utils/format';
+import { CheckIcon, MinusIcon, PlusIcon } from './Icons';
 
 interface ProductCardProps {
   product: Product;
-  currency: CurrencyCode;
-  exchangeRateArs: number;
   themeMode: ThemeMode;
   onAddToCart: (sku: string) => void;
 }
 
 export function ProductCard({
   product,
-  currency,
-  exchangeRateArs,
   themeMode,
   onAddToCart,
 }: ProductCardProps) {
@@ -73,9 +70,9 @@ export function ProductCard({
               ? `Ocultar detalles de ${product.name}`
               : `Ver detalles de ${product.name}`
           }
-          className="mono-meta absolute right-0 top-0 z-20 border-b border-l border-hairline bg-elevated px-3 py-2 text-[11px] text-ink lg:hidden"
+          className="absolute right-0 top-0 z-20 flex h-10 w-10 items-center justify-center border-b border-l border-hairline bg-elevated text-ink lg:hidden"
         >
-          {expandedMobile ? '[−]' : '[+]'}
+          {expandedMobile ? <MinusIcon size={16} /> : <PlusIcon size={16} />}
         </button>
 
         {/* Banda inferior con detalles simples y botón agregar */}
@@ -93,24 +90,22 @@ export function ProductCard({
           <button
             type="button"
             onClick={handleAdd}
-            className="mono-meta mt-3.5 w-full border border-ink bg-surface px-3 py-2 text-[11px] text-ink transition-colors duration-150 hover:bg-ink hover:text-surface"
+            className="mono-meta mt-3.5 flex w-full items-center justify-center gap-2 border border-ink bg-surface px-3 py-2 text-[11px] text-ink transition-colors duration-150 hover:bg-ink hover:text-surface"
           >
-            {justAdded ? '[ ✓ AGREGADO ]' : '[ + AGREGAR ]'}
+            {justAdded ? <CheckIcon size={14} /> : <PlusIcon size={14} />}
+            {justAdded ? 'Agregado' : 'Agregar al carrito'}
           </button>
         </div>
       </div>
 
       {/* Pie de tarjeta: Nombre, código y precio */}
       <div className="flex flex-1 flex-col justify-between gap-2 border-t border-hairline bg-surface px-5 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[15px] font-medium leading-snug text-ink">{product.name}</h3>
-          <span className="mono-meta shrink-0 text-[10px] text-muted">{product.lightingType}</span>
-        </div>
+        <h3 className="text-[15px] font-medium leading-snug text-ink">{product.name}</h3>
 
         <div className="flex items-baseline justify-between gap-2 pt-1">
-          <span className="mono-meta text-[11px] text-muted">{product.sku}</span>
+          <span className="mono-meta text-[10px] text-muted">{product.lightingType}</span>
           <span className="mono-num text-[13px] font-medium text-ink">
-            {formatMoney(product.priceUsd, currency, exchangeRateArs)}
+            {formatMoney(product.price)}
           </span>
         </div>
       </div>
