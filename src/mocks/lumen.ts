@@ -38,11 +38,11 @@ export const LUMEN_STORE: StoreConfig = {
   about: {
     title: 'Lámparas elegidas una por una',
     paragraphs: [
-      'Somos un showroom de iluminación en Palermo. Seleccionamos lámparas de diseño en materiales nobles —latón, piedra, alabastro, madera— pensadas para durar y para que cada ambiente se sienta cálido.',
+      'Somos Lumen, una tienda virtual de iluminación en Córdoba. Seleccionamos lámparas de diseño en materiales nobles —latón, piedra, alabastro, madera— pensadas para durar y para que cada ambiente se sienta cálido.',
       'Te asesoramos según el espacio, la altura y el tipo de luz que necesitás, y coordinamos la entrega o el retiro directamente por WhatsApp.',
     ],
     facts: [
-      { label: 'Showroom', value: 'Palermo, CABA' },
+      { label: 'Ubicación', value: 'Córdoba Capital' },
       { label: 'Envíos', value: 'A todo el país' },
       { label: 'Atención', value: 'Por WhatsApp, en el día' },
     ],
@@ -51,7 +51,7 @@ export const LUMEN_STORE: StoreConfig = {
     imageAlt: 'Detalle de una lámpara colgante encendida',
   },
   contact: {
-    address: 'Av. Córdoba 4820, Palermo, CABA',
+    address: 'Av. Córdoba 111, Córdoba Capital',
     hours: ['Lun a Vie 10 a 19 h', 'Sáb 10 a 14 h'],
     email: 'hola@lumen.com.ar',
     instagram: '@lumen.iluminacion',

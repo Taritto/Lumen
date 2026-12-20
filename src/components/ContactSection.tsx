@@ -38,16 +38,15 @@ export function ContactSection({ store }: ContactSectionProps) {
         <div className="px-4 py-14 sm:px-6 lg:col-span-5 lg:border-r lg:border-hairline lg:px-8 lg:py-20">
           <p className="mono-meta text-[11px] text-muted">Contacto</p>
           <h2 id="contacto-title" className="mt-6 text-[40px] text-ink sm:text-[52px]">
-            Vení a verlas encendidas
+            Hablemos de tu espacio
           </h2>
           <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted">
-            Escribinos por WhatsApp o acercate al showroom. Te ayudamos a elegir la luz justa
-            para cada ambiente.
+            Escribinos por WhatsApp y te ayudamos a elegir la luz justa para cada ambiente.
           </p>
 
           <dl className="mt-10 divide-y divide-hairline border-y border-hairline">
             <div className="grid grid-cols-3 gap-4 py-4">
-              <dt className="mono-meta text-[10px] text-muted">Showroom</dt>
+              <dt className="mono-meta text-[10px] text-muted">Ubicación</dt>
               <dd className="col-span-2 text-sm text-ink">{contact.address}</dd>
             </div>
             <div className="grid grid-cols-3 gap-4 py-4">

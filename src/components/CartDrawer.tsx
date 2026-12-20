@@ -272,7 +272,7 @@ export function CartDrawer({
                       onChange={(event) =>
                         setCustomer((prev) => ({ ...prev, location: event.target.value }))
                       }
-                      placeholder="Ej. Palermo, CABA"
+                      placeholder="Ej. Nueva Córdoba"
                       className="mt-1 w-full border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
                     />
                   </div>
