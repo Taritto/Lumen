@@ -13,7 +13,8 @@ export function AboutSection({ store }: AboutSectionProps) {
       aria-labelledby="quienes-somos-title"
       className="theme-surface-transition scroll-mt-16 border-b border-hairline bg-surface"
     >
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-12">
+      {/* Alto mínimo: pantalla completa debajo del header fijo (64px) */}
+      <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-[1440px] grid-cols-1 lg:grid-cols-12">
         {/* Texto */}
         <div className="flex flex-col justify-between gap-12 px-4 py-14 sm:px-6 lg:col-span-7 lg:border-r lg:border-hairline lg:px-8 lg:py-20">
           <div>

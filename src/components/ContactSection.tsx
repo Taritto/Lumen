@@ -33,7 +33,8 @@ export function ContactSection({ store }: ContactSectionProps) {
       aria-labelledby="contacto-title"
       className="theme-surface-transition scroll-mt-16 bg-elevated"
     >
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-12">
+      {/* Alto mínimo: pantalla completa debajo del header fijo (64px) */}
+      <div className="mx-auto grid min-h-[calc(100svh-64px)] max-w-[1440px] grid-cols-1 lg:grid-cols-12">
         {/* Datos de contacto */}
         <div className="px-4 py-14 sm:px-6 lg:col-span-5 lg:border-r lg:border-hairline lg:px-8 lg:py-20">
           <p className="mono-meta text-[11px] text-muted">Contacto</p>
