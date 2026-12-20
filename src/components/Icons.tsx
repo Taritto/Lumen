@@ -115,3 +115,19 @@ export function CheckIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function ArrowLeftIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M17 10H4M8.5 5.5 4 10l4.5 4.5" />
+    </IconBase>
+  );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m5 7.5 5 5 5-5" />
+    </IconBase>
+  );
+}

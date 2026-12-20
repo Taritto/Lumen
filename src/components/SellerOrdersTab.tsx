@@ -87,11 +87,15 @@ export function SellerOrdersTab({ orders, onChangeOrderStatus }: SellerOrdersTab
                     <p className="text-sm font-medium text-ink">
                       {order.customer.name.trim() || 'Sin nombre'}
                     </p>
-                    {order.customer.location.trim() && (
-                      <p className="mono-meta mt-0.5 text-[10px] text-muted">
-                        {order.customer.location}
-                      </p>
+                    {order.customer.phone?.trim() && (
+                      <p className="mono-num mt-0.5 text-xs text-muted">{order.customer.phone}</p>
                     )}
+                    <p className="mono-meta mt-1.5 text-[10px] text-muted">
+                      {order.customer.delivery ?? 'A coordinar'}
+                      {order.customer.location.trim() && ` · ${order.customer.location}`}
+                      {' · Pago: '}
+                      {order.customer.payment ?? 'A coordinar'}
+                    </p>
                     {order.customer.notes.trim() && (
                       <p className="mt-1.5 max-w-xs text-xs text-muted">
                         &ldquo;{order.customer.notes}&rdquo;

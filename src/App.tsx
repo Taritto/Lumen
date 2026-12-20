@@ -31,12 +31,12 @@ import {
 import { HOME_SECTION_IDS, navigate, useHashRoute } from './utils/router';
 import { loadFromStorage, saveToStorage } from './utils/storage';
 
-// v5: productos con descripción y ficha técnica (v4 ya era solo ARS)
+// v6: pedidos con teléfono, entrega y pago (v5 sumó la ficha técnica de productos)
 const STORAGE_KEYS = {
-  catalog: 'lumen_catalog_v5',
-  cart: 'lumen_cart_v5',
-  orders: 'lumen_orders_v5',
-  syncLog: 'lumen_synclog_v5',
+  catalog: 'lumen_catalog_v6',
+  cart: 'lumen_cart_v6',
+  orders: 'lumen_orders_v6',
+  syncLog: 'lumen_synclog_v6',
 } as const;
 
 export function App() {
@@ -197,8 +197,10 @@ export function App() {
       items: orderItems,
       total,
       customer: {
+        ...customer,
         name: customer.name.trim(),
-        location: customer.location.trim(),
+        phone: customer.phone.trim(),
+        location: customer.delivery === 'Envío a domicilio' ? customer.location.trim() : '',
         notes: customer.notes.trim(),
       },
       status: 'NUEVO',

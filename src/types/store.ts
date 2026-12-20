@@ -102,9 +102,24 @@ export interface CartItem {
   quantity: number;
 }
 
+export const DELIVERY_OPTIONS = ['A coordinar', 'Envío a domicilio', 'Retiro'] as const;
+export type DeliveryPreference = (typeof DELIVERY_OPTIONS)[number];
+
+export const PAYMENT_OPTIONS = [
+  'A coordinar',
+  'Transferencia',
+  'Mercado Pago',
+  'Efectivo',
+] as const;
+export type PaymentPreference = (typeof PAYMENT_OPTIONS)[number];
+
 export interface CustomerDetails {
   name: string;
+  phone: string;
+  /** Solo se pide cuando la entrega es a domicilio */
   location: string;
+  delivery: DeliveryPreference;
+  payment: PaymentPreference;
   notes: string;
 }
 

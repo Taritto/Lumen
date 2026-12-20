@@ -66,11 +66,16 @@ export function buildWhatsAppCheckoutUrl(params: {
   if (customer.name.trim()) {
     customerLines.push(`Nombre: ${customer.name.trim()}`);
   }
+  if (customer.phone.trim()) {
+    customerLines.push(`Teléfono: ${customer.phone.trim()}`);
+  }
+  customerLines.push(`Entrega: ${customer.delivery}`);
   if (customer.location.trim()) {
     customerLines.push(`Localidad: ${customer.location.trim()}`);
   }
+  customerLines.push(`Pago: ${customer.payment}`);
   if (customer.notes.trim()) {
-    customerLines.push(`Comentarios: ${customer.notes.trim()}`);
+    customerLines.push(`Nota: ${customer.notes.trim()}`);
   }
 
   if (customerLines.length > 0) {
